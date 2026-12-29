@@ -29,7 +29,7 @@ class GymUpTests(unittest.TestCase):
             INSERT INTO set_ VALUES(1,1,50,8,NULL,NULL,1798200060000),(2,1,100,10,NULL,NULL,0),(3,2,NULL,NULL,5,1.5,1798200120000),(4,3,200,5,NULL,NULL,1798210100000);
             """)
         self.db=bot.DB(self.path/"bot.sqlite3")
-        self.zone=ZoneInfo("Asia/Krasnoyarsk")
+        self.zone=ZoneInfo("Etc/GMT-7")
         self.coach=bot.Bot(self.db,MockTelegram(),MockAI(),"pair",self.zone,5_000_000)
         self.db.set("owner","123")
     def tearDown(self):

@@ -26,7 +26,7 @@ class UpgradeTests(unittest.TestCase):
         self.root = Path(tmp.name)
         self.signal = self.root / sync.REQUEST
         self.backup = self.root / "example.db"
-        self.env = {"STATE_DIRECTORY":str(self.root), "TZ_NAME":"Asia/Krasnoyarsk",
+        self.env = {"STATE_DIRECTORY":str(self.root), "TZ_NAME":"Etc/GMT-7",
                     "GYMUP_FOLDER_URL":"https://drive.google.com/drive/folders/fictional-123"}
         with contextlib.closing(sqlite3.connect(self.backup)) as c:
             c.executescript("""
@@ -218,7 +218,11 @@ class UpgradeTests(unittest.TestCase):
         with patch.object(self.ai, "answer", wraps=self.ai.answer) as call:
             self.send("🔍 Анализ прогресса (ИИ)")
         payload = json.loads(call.call_args.args[0])
-        self.assertEqual(payload["gymup"], bot.gymup_context(self.db))
+        self.assertEqual(payload["gymup"], bot.gymup_context(self.db,self.zone))
+        with patch.dict("os.environ",{"TZ_NAME":self.zone.key}):
+            self.assertEqual(payload["gymup"], bot.gymup_context(self.db))
+        with patch.dict("os.environ",{},clear=True):
+            self.assertEqual(bot.gymup_context(self.db),bot.gymup_context(self.db,ZoneInfo("UTC")))
         self.assertIn("Подтягивания",str(payload["gymup"]))
         for private in ("fictional-123", "digest", "_workout.db", "google-drive.json"):
             self.assertNotIn(private,str(payload))

@@ -24,7 +24,7 @@ class MenuTests(unittest.TestCase):
         self.db=bot.DB(Path(self.tmp.name)/"db.sqlite3")
         self.tg=Telegram()
         self.ai=AI()
-        self.coach=bot.Bot(self.db,self.tg,self.ai,"sample-pair-code",ZoneInfo("Asia/Krasnoyarsk"),5_000_000)
+        self.coach=bot.Bot(self.db,self.tg,self.ai,"sample-pair-code",ZoneInfo("Etc/GMT-7"),5_000_000)
     def tearDown(self):
         self.db.cx.close()
         self.tmp.cleanup()

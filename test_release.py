@@ -27,20 +27,20 @@ class UnitTests(unittest.TestCase):
         self.addCleanup(override.stop)
         self.addCleanup(self.coach.review_pool.shutdown)
         item={"duration_minutes":42,"date":"2026-03-02T18:00+07:00","name":"",
-            "exercises":[{"id":999,"name":"Жим ногами","sets":[
-                {"weight":10,"reps":10},{"weight":50,"reps":12},{"weight":80,"reps":12}]},
+            "exercises":[{"id":999,"name":"Тяга гантели","sets":[
+                {"weight":6,"reps":8},{"weight":14,"reps":9},{"weight":16,"reps":7}]},
                 {"id":171,"name":"Дорожка","sets":[{"time":15,"distance":2.5}]}]}
         self.db.cx.execute("INSERT INTO gymup_workout VALUES(1,1772449200000,1772451720000,?)",(bot.compact(item),))
         self.db.cx.commit()
 
     def test_labels_in_last_and_ai_payloads(self):
         last=self.send("/gymup last")
-        self.assertIn("вес 50 кг · повт.: 12",last)
+        self.assertIn("вес 14 кг · повт.: 9",last)
         self.assertIn("время 15 мин · дистанция 2,5 км",last)
         self.assertEqual(history.describe_set({"weight":0.0,"reps":8}),"вес 0 кг · повт.: 8")
         self.assertEqual(history.describe_set({"reps":9}),"повт.: 9")
         detail=history.report(self.db,self.zone)
-        self.assertIn("50 кг, 12 повт.",str(detail))
+        self.assertIn("14 кг, 9 повт.",str(detail))
         self.assertIn("15 мин, 2,5 км",str(detail))
         summary=bot.gymup_context(self.db,self.zone)
         row=self.db.cx.execute("SELECT * FROM gymup_workout").fetchone()
@@ -51,11 +51,11 @@ class UnitTests(unittest.TestCase):
             self.assertEqual(part["units"]["time"],"мин")
             self.assertEqual(part["units"]["distance"],"км")
 
-    def test_real_example_and_no_guessing(self):
-        ambiguous="| Жим ногами | 10 × 10, один подход | 50 × 12 и 80 × 12 |"
+    def test_synthetic_example_and_no_guessing(self):
+        ambiguous="| Тяга гантели | 6 × 8, один подход | 14 × 9 и 16 × 7 |"
         with patch.object(self.ai,"answer",return_value=(ambiguous,{})):
             reply=self.send("/analyze всё")
-        for value in ("10 кг, 10 повт.","50 кг, 12 повт.","80 кг, 12 повт."):
+        for value in ("6 кг, 8 повт.","14 кг, 9 повт.","16 кг, 7 повт."):
             self.assertIn(value,reply)
         self.assertNotIn("×",reply)
         self.assertEqual(history.label_answer("3 × 10",[]),"3 × 10")

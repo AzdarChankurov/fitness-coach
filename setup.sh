@@ -38,8 +38,8 @@ else
     [[ "$TELEGRAM_BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ && "$OPENAI_API_KEY" =~ ^[A-Za-z0-9_-]+$ ]] || fail 'Проверь формат токена и ключа.'
     read -r -p 'Модель OpenAI [gpt-6.1-terra]: ' OPENAI_MODEL
     OPENAI_MODEL="${OPENAI_MODEL:-gpt-6.1-terra}"
-    read -r -p 'Часовой пояс [Asia/Krasnoyarsk]: ' TZ_NAME
-    TZ_NAME="${TZ_NAME:-Asia/Krasnoyarsk}"
+    read -r -p 'Часовой пояс [UTC]: ' TZ_NAME
+    TZ_NAME="${TZ_NAME:-UTC}"
     [[ "$TZ_NAME" =~ ^[A-Za-z0-9_+/-]+$ ]] || fail 'Проверь часовой пояс.'
     python3 -I -c 'import sys,zoneinfo;zoneinfo.ZoneInfo(sys.argv[1])' "$TZ_NAME"
     PAIR_CODE="$(python3 -I -c 'import secrets; print(secrets.token_urlsafe(24))')"

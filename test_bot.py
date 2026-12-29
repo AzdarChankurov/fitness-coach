@@ -27,7 +27,7 @@ class FitnessTests(unittest.TestCase):
         self.db=bot.DB(self.path)
         self.tg=MockTelegram()
         self.ai=MockAI()
-        self.zone=ZoneInfo("Asia/Krasnoyarsk")
+        self.zone=ZoneInfo("Etc/GMT-7")
         self.coach=bot.Bot(self.db,self.tg,self.ai,"test-code-very-private-12345",self.zone,5_000_000)
     def tearDown(self):
         self.db.cx.close()

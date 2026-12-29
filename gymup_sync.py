@@ -343,7 +343,7 @@ def compare_snapshot(c, rows, filename, previous):
         return summary+"\nИстория совпадает."
     if previous and filename<previous:
         summary+="\nВнимание! Этот файл старее предыдущего. Проверь, что выбрана нужная копия."
-    zone=ZoneInfo(os.environ.get("TZ_NAME","Asia/Krasnoyarsk"))
+    zone=ZoneInfo(os.environ.get("TZ_NAME","UTC"))
     dates=[dt.datetime.fromtimestamp(ms/1000,zone).strftime("%d.%m.%Y %H:%M") for _,ms in old[:8]]
     summary+=f"\nТолько у бота — {len(old)}.\n"+"\n".join(dates)
     if len(old)>8:
@@ -498,7 +498,7 @@ def synchronize(c, epoch, ticket):
             if unchanged(c, folder, marker, epoch, ticket):
                 return
             api_download(meta, token, path)
-        rows = read_workouts(path, ZoneInfo(os.environ.get("TZ_NAME", "Asia/Krasnoyarsk")))
+        rows = read_workouts(path, ZoneInfo(os.environ.get("TZ_NAME", "UTC")))
     changed = import_rows(c, rows, marker, name, folder, epoch=epoch, ticket=ticket)
     LOG.info("GymUp sync: completed records=%d, new or updated=%s", len(rows), changed)
 

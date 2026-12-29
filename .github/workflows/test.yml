@@ -1,8 +1,8 @@
 name: Проверка бота
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -12,12 +12,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Gitleaks — проверка истории Git
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all HEAD" .
       - name: Проверка приложения
         run: |
           for f in *.sh ci/*.sh; do bash -n "$f"; done
           python3 -B -m unittest -q
           python3 -B build_release.py
       - name: Пробная установка, обновление и откат на чистой машине
-        if: github.event_name == 'push' && runner.environment == 'github-hosted'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && runner.environment == 'github-hosted'
         run: sudo env GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted bash ci/smoke.sh
+      - name: Обновление с 1.0.0 через опубликованный выпуск
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && runner.environment == 'github-hosted'
+        run: sudo env GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted bash ci/smoke.sh live
