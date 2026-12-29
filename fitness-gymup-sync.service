@@ -1,0 +1,36 @@
+[Unit]
+Description=Read-only GymUp workout backup sync
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=fitness-coach
+Group=fitness-coach
+WorkingDirectory=/opt/fitness-coach
+EnvironmentFile=/etc/fitness-coach/gymup.env
+Environment=PYTHONPATH=/opt/fitness-coach/gymup-vendor
+ExecStart=/opt/fitness-coach/.venv/bin/python -B /opt/fitness-coach/gymup_sync.py
+StateDirectory=fitness-coach
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryHigh=144M
+LimitFSIZE=64M
+MemoryMax=192M
+CPUQuota=20%
+Nice=10
+TasksMax=16
+TimeoutStartSec=240

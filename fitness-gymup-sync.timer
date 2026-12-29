@@ -1,0 +1,11 @@
+[Unit]
+Description=Check GymUp backup every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=15min
+AccuracySec=30s
+Unit=fitness-gymup-sync.service
+
+[Install]
+WantedBy=timers.target

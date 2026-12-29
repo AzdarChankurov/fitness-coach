@@ -1,0 +1,20 @@
+[Unit]
+Description=Install a stable Fitness Coach release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/usr/local/lib/fitness-coach
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/fitness-coach/install.py --apply
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/fitness-coach /var/lib/fitness-coach /var/backups/fitness-coach
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+NoNewPrivileges=yes
+TimeoutStartSec=420

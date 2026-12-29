@@ -1,0 +1,9 @@
+[Unit]
+Description=Fitness Coach owner-approved release request
+
+[Path]
+PathExists=/var/lib/fitness-coach/update.request
+Unit=fitness-coach-update.service
+
+[Install]
+WantedBy=multi-user.target

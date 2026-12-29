@@ -1,0 +1,9 @@
+[Unit]
+Description=Manual GymUp sync requested by the private fitness bot
+
+[Path]
+PathExists=/var/lib/fitness-coach/gymup.request
+Unit=fitness-gymup-sync.service
+
+[Install]
+WantedBy=multi-user.target

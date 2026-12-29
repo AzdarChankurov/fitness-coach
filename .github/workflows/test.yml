@@ -1,0 +1,23 @@
+name: Проверка бота
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка приложения
+        run: |
+          for f in *.sh ci/*.sh; do bash -n "$f"; done
+          python3 -B -m unittest -q
+          python3 -B build_release.py
+      - name: Пробная установка, обновление и откат на чистой машине
+        if: github.event_name == 'push' && runner.environment == 'github-hosted'
+        run: sudo env GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted bash ci/smoke.sh

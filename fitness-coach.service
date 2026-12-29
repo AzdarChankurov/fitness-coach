@@ -1,0 +1,41 @@
+[Unit]
+Description=Private Telegram fitness coach
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=fitness-coach
+Group=fitness-coach
+WorkingDirectory=/opt/fitness-coach
+EnvironmentFile=/etc/fitness-coach/bot.env
+ExecStart=/opt/fitness-coach/.venv/bin/python -B /opt/fitness-coach/bot.py
+Restart=on-failure
+RestartSec=10s
+StateDirectory=fitness-coach
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryHigh=96M
+MemoryMax=128M
+CPUQuota=20%
+Nice=10
+TasksMax=32
+OOMScoreAdjust=500
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=30
+
+[Install]
+WantedBy=multi-user.target
